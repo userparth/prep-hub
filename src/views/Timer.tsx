@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useWorkMode } from '../lib/workMode'
 
 function beep() {
   try {
@@ -24,6 +25,7 @@ interface Props {
 
 // Countdown timer. When it finishes or you stop it, the elapsed minutes go to onLog.
 export default function Timer({ presets, onLog, compact }: Props) {
+  const silent = useWorkMode()
   const [target, setTarget] = useState(presets[0].minutes * 60)
   const [elapsed, setElapsed] = useState(0)
   const [running, setRunning] = useState(false)
@@ -38,16 +40,18 @@ export default function Timer({ presets, onLog, compact }: Props) {
       if (e >= target) {
         setRunning(false)
         finish(e)
-        beep()
-        if ('Notification' in window && Notification.permission === 'granted') new Notification('Time is up')
+        if (!silent) {
+          beep()
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('Time is up')
+        }
       }
     }, 250)
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, target])
+  }, [running, target, silent])
 
   function start() {
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission()
+    if (!silent && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission()
     startedAt.current = Date.now()
     base.current = elapsed
     setRunning(true)

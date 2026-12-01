@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { PLAN, PREP_DAYS, WEEKS } from '../data/plan'
 import { hasNotes, today, toggleCheck, updateTopic, useStore } from '../lib/store'
 import { pretty } from '../lib/dates'
+import { useT, useWorkMode } from '../lib/workMode'
 
 export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) => void }) {
   const s = useStore((x) => x)
   const key = today(s)
   const currentWeek = WEEKS.find((w) => key >= w.start && key <= w.end)?.number
+  const t = useT()
+  const work = useWorkMode()
   const [filter, setFilter] = useState<'all' | 'open' | 'R' | 'N'>('all')
 
   return (
@@ -16,7 +19,7 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
           <div className="eyebrow">
             {pretty(PLAN.learningStart)} – {pretty(PLAN.prepEnd)}
           </div>
-          <h1>{PLAN.title}</h1>
+          <h1>{t(PLAN.title)}</h1>
         </div>
         <div className="row">
           {(['all', 'open', 'R', 'N'] as const).map((f) => (
@@ -27,7 +30,7 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
         </div>
       </header>
 
-      <section className="card goals">
+      {!work && <section className="card goals">
         <ol>
           {PLAN.goals.map((g) => (
             <li key={g}>{g}</li>
@@ -36,9 +39,9 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
         <p className="muted small">
           <b>Project:</b> {PLAN.project}
         </p>
-      </section>
+      </section>}
 
-      <h2 className="section-title">Phase 1 · Learning</h2>
+      <h2 className="section-title">{t('Phase 1 · Learning')}</h2>
       <div className="weeks">
         {WEEKS.map((w) => {
           const done = w.topics.filter((t) => s.topics[t.id]?.done).length
@@ -92,7 +95,7 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
                   return (
                     <label key={id} className={`topic-row extra ${s.checks[id] ? 'done' : ''}`}>
                       <input type="checkbox" checked={!!s.checks[id]} onChange={() => toggleCheck(id)} />
-                      <span className="muted">{x}</span>
+                      <span className="muted">{t(x)}</span>
                     </label>
                   )
                 })}
@@ -101,7 +104,7 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
         })}
       </div>
 
-      <h2 className="section-title">Phase 2 · Interview prep</h2>
+      <h2 className="section-title">{t('Phase 2 · Interview prep')}</h2>
       <section className="card">
         <p className="muted small">
           Each day: one timed 45-minute design, then 15 minutes comparing it with a reference answer. Micro slots go to
@@ -113,7 +116,7 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
             <label key={d.date} className={`topic-row ${s.checks[id] ? 'done' : ''} ${d.date === key ? 'today' : ''}`}>
               <input type="checkbox" checked={!!s.checks[id]} onChange={() => toggleCheck(id)} />
               <span className="date">{pretty(d.date, { month: 'short', day: 'numeric' })}</span>
-              <span className={d.mock ? 'mock' : ''}>{d.title}</span>
+              <span className={d.mock ? 'mock' : ''}>{t(d.title)}</span>
             </label>
           )
         })}

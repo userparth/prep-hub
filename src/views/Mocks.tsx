@@ -3,6 +3,7 @@ import { PREP_DAYS } from '../data/plan'
 import { setState, today, updateDay, useStore, type Mock, type RubricKey } from '../lib/store'
 import { pretty } from '../lib/dates'
 import Timer from './Timer'
+import { useT } from '../lib/workMode'
 
 const RUBRIC: { key: RubricKey; label: string; hint: string }[] = [
   { key: 'requirements', label: 'Requirements', hint: 'Functional + non-functional, scope agreed' },
@@ -27,7 +28,8 @@ const blankScores = (): Record<RubricKey, number> =>
 export default function MocksView() {
   const s = useStore((x) => x)
   const key = today(s)
-  const suggestion = PREP_DAYS.find((d) => d.date === key && !d.mock)?.title ?? ''
+  const t = useT()
+  const suggestion = t(PREP_DAYS.find((d) => d.date === key && !d.mock)?.title ?? '')
   const [problem, setProblem] = useState(suggestion)
   const [scores, setScores] = useState(blankScores)
   const [missed, setMissed] = useState('')
@@ -49,7 +51,7 @@ export default function MocksView() {
       <header className="page-head">
         <div>
           <div className="eyebrow">45-minute design + 15-minute comparison</div>
-          <h1>Mock interviews</h1>
+          <h1>{t('Mock interviews')}</h1>
         </div>
       </header>
 
@@ -82,7 +84,7 @@ export default function MocksView() {
             <input list="problems" value={problem} placeholder="e.g. Design WhatsApp" onChange={(e) => setProblem(e.target.value)} />
             <datalist id="problems">
               {PREP_DAYS.filter((d) => !d.mock).map((d) => (
-                <option key={d.date} value={d.title} />
+                <option key={d.date} value={t(d.title)} />
               ))}
             </datalist>
           </label>

@@ -14,6 +14,16 @@ One place for the **HLD Mastery Plan (Dec 1 – Feb 15)**: the daily routine, th
 | **Progress** | Topic and prep completion, daily-minutes heatmap, hours vs. the 2 h/day plan, weakest mock area, and published posts. |
 | **Settings** | Export/import a JSON backup, preview any day of the plan, resources, reset. |
 
+## Using it at work
+
+Turn on **Work mode** (bottom of the sidebar, or Settings → Privacy at work) and nothing on screen says what it is for:
+
+- Neutral grey look, tab title **"Notes"** and a generic document icon.
+- No interview or job-search wording: Mocks → *Drills*, Interview prep → *Case studies*, posts → *Write-ups*. The countdown, streak and goals are hidden.
+- Silent timer (no sound or desktop notifications).
+- **Hide instantly:** press <kbd>`</kbd> (left of 1) or tap <kbd>Esc</kbd> twice → a plain "Messaging service – design notes" doc covers the screen and the tab title changes. Same key to come back; timers and typing are kept.
+- Optional **blur** when you switch to another window, or after 30 s / 1 min / 3 min idle. Click to reveal.
+
 Data lives in your browser's `localStorage`; nothing is sent anywhere. Export a backup to move between devices.
 
 ## Run it

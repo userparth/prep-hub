@@ -4,10 +4,13 @@ import { emptyDay, today, toggleCheck, updateDay, useStore } from '../lib/store'
 import { dayContext, streak, totals } from '../lib/progress'
 import { pretty } from '../lib/dates'
 import Timer from './Timer'
+import { useT, useWorkMode } from '../lib/workMode'
 
 export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) => void }) {
   const s = useStore((x) => x)
   const key = today(s)
+  const t = useT()
+  const work = useWorkMode()
   const ctx = useMemo(() => dayContext(s, key), [s, key])
   const tot = totals(s, key)
   const log = { ...emptyDay, ...s.days[key] }
@@ -20,7 +23,9 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
       ? `Starts ${pretty(PLAN.learningStart)}`
       : ctx.phase === 'after'
         ? 'Plan complete'
-        : `Day ${ctx.dayNumber} of ${ctx.totalDays} · ${ctx.phase === 'learning' ? `Phase 1: Learning · ${ctx.week?.label}` : 'Phase 2: Interview prep'}`
+        : work
+          ? ctx.phase === 'learning' ? `Concepts · ${ctx.week?.label}` : 'Case studies'
+          : `Day ${ctx.dayNumber} of ${ctx.totalDays} · ${ctx.phase === 'learning' ? `Phase 1: Learning · ${ctx.week?.label}` : 'Phase 2: Interview prep'}`
 
   return (
     <div className="page">
@@ -30,7 +35,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
           <h1>{pretty(key, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
         </div>
         <div className="stats-inline">
-          <Stat label="Streak" value={`${streak(s, key)}d`} />
+          {!work && <Stat label="Streak" value={`${streak(s, key)}d`} />}
           <Stat label="Today" value={`${log.minutes}m`} />
           <Stat label="Cards due" value={String(tot.due)} href="#review" />
         </div>
@@ -45,15 +50,17 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
           <div className="card-title">Today's focus</div>
           {ctx.phase === 'prep' && ctx.prepDay ? (
             <>
-              <h2 className={ctx.prepDay.mock ? 'mock' : ''}>{ctx.prepDay.title}</h2>
+              <h2 className={ctx.prepDay.mock ? 'mock' : ''}>{t(ctx.prepDay.title)}</h2>
               <p className="muted">
-                {ctx.prepDay.mock
-                  ? 'Full mock interview. Use the Mocks tab to time it and score yourself.'
-                  : 'One timed 45-minute design, then 15 minutes comparing it with a reference answer.'}
+                {t(
+                  ctx.prepDay.mock
+                    ? 'Full mock interview. Use the Mocks tab to time it and score yourself.'
+                    : 'One timed 45-minute design, then 15 minutes comparing it with a reference answer.',
+                )}
               </p>
               <div className="row">
                 <a className="btn primary" href="#mocks">
-                  Open mock timer
+                  {t('Open mock timer')}
                 </a>
                 <label className="check">
                   <input
@@ -68,7 +75,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
           ) : ctx.sunday && ctx.phase === 'learning' ? (
             <>
               <h2>Weekly review</h2>
-              <p className="muted">Review the week's notes, write new flashcards and a short post explaining one topic.</p>
+              <p className="muted">{t("Review the week's notes, write new flashcards and a short post explaining one topic.")}</p>
               {ctx.focus && (
                 <p className="muted small">
                   Next up: <a onClick={() => onOpenTopic(ctx.focus!.id)}>{ctx.focus.title}</a>
@@ -114,7 +121,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
 
       <section className="card">
         <div className="card-head">
-          <div className="card-title">{ctx.phase === 'prep' ? 'Prep routine' : ctx.sunday ? 'Sunday routine' : 'Daily routine'}</div>
+          <div className="card-title">{t(ctx.phase === 'prep' ? 'Prep routine' : ctx.sunday ? 'Sunday routine' : 'Daily routine')}</div>
           <div className="muted small">
             {doneMinutes} / {plannedMinutes} min
           </div>
@@ -135,7 +142,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
                       checked={!!log.routine[r.id]}
                       onChange={() => updateDay(key, (d) => ({ routine: { ...d.routine, [r.id]: !d.routine[r.id] } }))}
                     />
-                    <span>{r.label}</span>
+                    <span>{t(r.label)}</span>
                     <span className="mins">{r.minutes}m</span>
                   </label>
                 ))}
@@ -160,7 +167,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
         </div>
         <textarea
           rows={4}
-          placeholder="What clicked today? What's still fuzzy? What will you prep in tomorrow's micro slots?"
+          placeholder="What clicked today? What's still fuzzy? What will you read in tomorrow's micro slots?"
           value={log.journal}
           onChange={(e) => updateDay(key, () => ({ journal: e.target.value }))}
         />

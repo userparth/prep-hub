@@ -37,8 +37,17 @@ export interface Post {
   url: string
 }
 
+export interface Settings {
+  workMode: boolean // neutral look + vocabulary, silent timer
+  blurOnLeave: boolean // blur when the window loses focus
+  idleBlurSec: number // 0 = off
+}
+
+export const defaultSettings: Settings = { workMode: false, blurOnLeave: false, idleBlurSec: 0 }
+
 export interface State {
   version: 1
+  settings: Settings
   topics: Record<string, TopicState>
   days: Record<string, DayLog>
   checks: Record<string, boolean> // week extras and prep days
@@ -50,12 +59,15 @@ export interface State {
 
 const KEY = 'hld-prep-hub:v1'
 
-const empty: State = { version: 1, topics: {}, days: {}, checks: {}, cards: [], mocks: [], posts: [] }
+const empty: State = { version: 1, settings: defaultSettings, topics: {}, days: {}, checks: {}, cards: [], mocks: [], posts: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...empty, ...JSON.parse(raw) }
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return { ...empty, ...parsed, settings: { ...defaultSettings, ...parsed.settings } }
+    }
   } catch {
     /* fall through */
   }
@@ -76,11 +88,11 @@ export function setState(update: (s: State) => State): void {
 }
 
 export function replaceState(next: State): void {
-  setState(() => ({ ...empty, ...next }))
+  setState(() => ({ ...empty, ...next, settings: { ...defaultSettings, ...next.settings } }))
 }
 
 export function resetState(): void {
-  setState(() => empty)
+  setState((s) => ({ ...empty, settings: s.settings }))
 }
 
 function subscribe(l: () => void) {
@@ -122,6 +134,10 @@ export function updateDay(key: string, patch: (d: DayLog) => Partial<DayLog>): v
     const cur = { ...emptyDay, ...s.days[key] }
     return { ...s, days: { ...s.days, [key]: { ...cur, ...patch(cur) } } }
   })
+}
+
+export function updateSettings(patch: Partial<Settings>): void {
+  setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
 }
 
 export function toggleCheck(id: string): void {

@@ -3,6 +3,7 @@ import { PLAN, WEEKS } from '../data/plan'
 import { setState, today, useStore, type RubricKey } from '../lib/store'
 import { totals } from '../lib/progress'
 import { fromKey, pretty, rangeKeys } from '../lib/dates'
+import { useT } from '../lib/workMode'
 
 const RUBRIC_LABELS: Record<RubricKey, string> = {
   requirements: 'Requirements',
@@ -17,6 +18,7 @@ export default function ProgressView() {
   const s = useStore((x) => x)
   const key = today(s)
   const t = totals(s, key)
+  const tr = useT()
   const days = rangeKeys(PLAN.learningStart, PLAN.prepEnd)
 
   return (
@@ -30,7 +32,7 @@ export default function ProgressView() {
 
       <div className="tiles">
         <Tile label="Topics done" value={`${t.topicsDone}/${t.topicsTotal}`} pct={t.topicsDone / t.topicsTotal} />
-        <Tile label="Prep days done" value={`${t.prepDone}/${t.prepTotal}`} pct={t.prepDone / t.prepTotal} />
+        <Tile label={tr('Prep days done')} value={`${t.prepDone}/${t.prepTotal}`} pct={t.prepDone / t.prepTotal} />
         <Tile
           label="Hours logged"
           value={`${(t.minutes / 60).toFixed(1)}h`}
@@ -38,7 +40,7 @@ export default function ProgressView() {
           pct={t.targetMinutes ? t.minutes / t.targetMinutes : 0}
         />
         <Tile label="Flashcards" value={String(t.cards)} sub={`${t.due} due`} />
-        <Tile label="Mocks" value={String(s.mocks.length)} />
+        <Tile label={tr('Mocks')} value={String(s.mocks.length)} />
       </div>
 
       <section className="card">
@@ -72,7 +74,7 @@ export default function ProgressView() {
 
       {s.mocks.length > 0 && (
         <section className="card">
-          <div className="card-title">Mock scores by area (average of {s.mocks.length})</div>
+          <div className="card-title">{tr('Mock scores')} by area (average of {s.mocks.length})</div>
           {(Object.keys(RUBRIC_LABELS) as RubricKey[])
             .map((k) => ({ k, v: s.mocks.reduce((a, m) => a + m.scores[k], 0) / s.mocks.length }))
             .sort((a, b) => a.v - b.v)
@@ -163,6 +165,7 @@ function Heatmap({ days, minutes, todayKey }: { days: string[]; minutes: (k: str
 }
 
 function Cumulative({ days, minutes, todayKey }: { days: string[]; minutes: (k: string) => number; todayKey: string }) {
+  const prepLabel = useT()('Prep')
   const W = 480
   const H = 200
   const P = { l: 36, r: 12, t: 12, b: 24 }
@@ -190,7 +193,7 @@ function Cumulative({ days, minutes, todayKey }: { days: string[]; minutes: (k: 
       ))}
       <line x1={x(prepIdx)} x2={x(prepIdx)} y1={P.t} y2={H - P.b} className="grid dashed" />
       <text x={x(prepIdx) + 4} y={P.t + 10} className="axis">
-        Prep
+        {prepLabel}
       </text>
       <line x1={x(0)} y1={y(0)} x2={x(days.length - 1)} y2={y(maxH)} className="plan-line" />
       {actual.length > 0 && <polyline points={actual.join(' ')} className="actual-line" />}
@@ -216,11 +219,12 @@ function Cumulative({ days, minutes, todayKey }: { days: string[]; minutes: (k: 
 
 function Posts() {
   const s = useStore((x) => x)
+  const tr = useT()
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   return (
     <section className="card">
-      <div className="card-title">Posts published ({s.posts.length})</div>
+      <div className="card-title">{tr('Posts published')} ({s.posts.length})</div>
       {s.posts.map((p) => (
         <div key={p.id} className="topic-row">
           <span className="date">{pretty(p.date, { month: 'short', day: 'numeric' })}</span>
@@ -237,8 +241,8 @@ function Posts() {
         </div>
       ))}
       <div className="row">
-        <input placeholder="Post title" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <input placeholder="URL (LinkedIn / blog)" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <input placeholder={tr('Post title')} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input placeholder={tr('URL (LinkedIn / blog)')} value={url} onChange={(e) => setUrl(e.target.value)} />
         <button
           className="btn"
           disabled={!title.trim()}

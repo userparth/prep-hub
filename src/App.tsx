@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { today, useStore } from './lib/store'
+import { today, updateSettings, useStore } from './lib/store'
+import { useT } from './lib/workMode'
+import { usePrivacy } from './lib/privacy'
+import { Decoy } from './views/Decoy'
 import { totals } from './lib/progress'
 import { pretty } from './lib/dates'
 import TodayView from './views/Today'
@@ -32,6 +35,9 @@ export default function App() {
   const s = useStore((x) => x)
   const key = today(s)
   const due = totals(s, key).due
+  const t = useT()
+  const work = s.settings.workMode
+  const { hidden, setHidden, blurred, setBlurred } = usePrivacy()
 
   useEffect(() => {
     const on = () => setView(readHash())
@@ -40,22 +46,35 @@ export default function App() {
   }, [])
 
   return (
-    <div className="app">
+    <>
+    {hidden && <Decoy onExit={() => setHidden(false)} />}
+    <div className={`app ${work ? 'work' : ''} ${blurred ? 'blurred' : ''} ${hidden ? 'is-hidden' : ''}`}>
       <nav className="sidebar">
         <div className="brand">
           <span className="brand-mark">◆</span>
           <div>
-            <div className="brand-name">HLD Prep Hub</div>
+            <div className="brand-name">{t('HLD Prep Hub')}</div>
             <div className="brand-sub">{pretty(key)}</div>
           </div>
         </div>
         {VIEWS.map((v) => (
           <a key={v.id} href={`#${v.id}`} className={`nav-item ${view === v.id ? 'active' : ''}`}>
             <span className="nav-icon">{v.icon}</span>
-            <span className="nav-label">{v.label}</span>
+            <span className="nav-label">{t(v.label)}</span>
             {v.id === 'review' && due > 0 && <span className="badge">{due}</span>}
           </a>
         ))}
+        <div className="sidebar-foot">
+          <button className="nav-item" onClick={() => setHidden(true)} title="Hide now (` or Esc Esc)">
+            <span className="nav-icon">◐</span>
+            <span className="nav-label">Hide</span>
+            <kbd>`</kbd>
+          </button>
+          <label className="nav-item switch" title="Neutral look, no interview wording, silent timer">
+            <input type="checkbox" checked={work} onChange={(e) => updateSettings({ workMode: e.target.checked })} />
+            <span className="nav-label">Work mode</span>
+          </label>
+        </div>
       </nav>
       <main className="main">
         {view === 'today' && <TodayView onOpenTopic={setOpenTopic} />}
@@ -65,7 +84,13 @@ export default function App() {
         {view === 'progress' && <ProgressView />}
         {view === 'settings' && <SettingsView />}
       </main>
+      {blurred && (
+        <button className="privacy-veil" onClick={() => setBlurred(false)} aria-label="Show">
+          <span>Click to show</span>
+        </button>
+      )}
       {openTopic && <TopicPanel key={openTopic} topicId={openTopic} onClose={() => setOpenTopic(null)} onOpenTopic={setOpenTopic} />}
     </div>
+    </>
   )
 }
