@@ -1,0 +1,34 @@
+# HLD Prep Hub
+
+One place for the **HLD Mastery Plan (Dec 1 – Feb 15)**: the daily routine, the 9-week learning plan, notes, the chat-project log, flashcards, mock interviews and progress.
+
+## What's inside
+
+| View | What it does |
+| --- | --- |
+| **Today** | Where you are in the plan, today's focus topic (or prep problem / Sunday review), a focus timer that logs minutes, the daily routine checklist (morning deep hour + micro slots) and a journal. |
+| **Plan** | All 9 weeks with R (revisit) / N (new) topics, Sunday and spaced-review items, and the 15 interview-prep days. Click a topic to open its panel. |
+| **Topic panel** | Notes in your own words (problem · solution · trade-offs · where used), chat-project log with commit/PR links, resources, and flashcards for that topic. |
+| **Review** | Built-in spaced repetition (SM-2, like Anki). Keys: `space` to reveal, `1–4` to grade. |
+| **Mocks** | 45 + 15 minute timer with stage guide, a 6-area rubric (1–5), "what I missed" notes and history. |
+| **Progress** | Topic and prep completion, daily-minutes heatmap, hours vs. the 2 h/day plan, weakest mock area, and published posts. |
+| **Settings** | Export/import a JSON backup, preview any day of the plan, resources, reset. |
+
+Data lives in your browser's `localStorage`; nothing is sent anywhere. Export a backup to move between devices.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Build for static hosting with `npm run build` (output in `dist/`).
+
+## Change the plan
+
+Edit `src/data/plan.ts`: weeks, topics, prep days, routines and resources all live there.
+
+## Stack
+
+React 19 + TypeScript + Vite, no other runtime dependencies.
