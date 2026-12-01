@@ -17,7 +17,7 @@ const VIEWS = [
   { id: 'today', label: 'Today', icon: '☀' },
   { id: 'plan', label: 'Plan', icon: '▦' },
   { id: 'review', label: 'Review', icon: '⟳' },
-  { id: 'mocks', label: 'Mocks', icon: '⏱' },
+  { id: 'drills', label: 'Mocks', icon: '⏱' },
   { id: 'progress', label: 'Progress', icon: '↗' },
   { id: 'settings', label: 'Settings', icon: '⚙' },
 ] as const
@@ -25,7 +25,9 @@ const VIEWS = [
 type ViewId = (typeof VIEWS)[number]['id']
 
 function readHash(): ViewId {
-  const h = location.hash.replace('#', '') as ViewId
+  const raw = location.hash.replace('#', '')
+  if (raw === 'mocks') history.replaceState(null, '', '#drills') // old link, keep the URL neutral
+  const h = (raw === 'mocks' ? 'drills' : raw) as ViewId
   return VIEWS.some((v) => v.id === h) ? h : 'today'
 }
 
@@ -80,7 +82,7 @@ export default function App() {
         {view === 'today' && <TodayView onOpenTopic={setOpenTopic} />}
         {view === 'plan' && <PlanView onOpenTopic={setOpenTopic} />}
         {view === 'review' && <ReviewView />}
-        {view === 'mocks' && <MocksView />}
+        {view === 'drills' && <MocksView />}
         {view === 'progress' && <ProgressView />}
         {view === 'settings' && <SettingsView />}
       </main>

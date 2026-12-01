@@ -59,7 +59,7 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
                 )}
               </p>
               <div className="row">
-                <a className="btn primary" href="#mocks">
+                <a className="btn primary" href="#drills">
                   {t('Open mock timer')}
                 </a>
                 <label className="check">

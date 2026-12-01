@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store'
 
-const ICON_NORMAL = '/favicon.svg'
-// plain grey document icon, the kind every docs tool uses
-const ICON_WORK =
-  "data:image/svg+xml," +
+// public/favicon.svg is a plain grey document icon, so the page never shows anything
+// revealing before the app loads. Normal mode swaps in the app's own mark.
+const ICON_WORK = '/favicon.svg'
+const ICON_NORMAL =
+  'data:image/svg+xml,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M8 3h11l6 6v20H8z" fill="#9aa3af"/><path d="M19 3v6h6" fill="#d1d5db"/><path d="M11 15h11M11 19h11M11 23h7" stroke="#fff" stroke-width="2"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2l14 14-14 14L2 16z" fill="#4f46e5"/></svg>',
   )
+
+// Read by the inline script in index.html too, so keep the key in sync.
+const HIDE_KEY = 'hld-prep-hub:hidden'
+export const DECOY_TITLE = 'Messaging service – design notes'
 
 function isTyping(e: KeyboardEvent) {
   const el = e.target as HTMLElement
-  return /INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable
+  if (el instanceof HTMLInputElement) return !['checkbox', 'radio', 'button', 'submit', 'range'].includes(el.type)
+  return el.tagName === 'TEXTAREA' || el.isContentEditable
 }
 
 /**
@@ -20,13 +26,19 @@ function isTyping(e: KeyboardEvent) {
  */
 export function usePrivacy() {
   const { workMode, blurOnLeave, idleBlurSec } = useStore((s) => s.settings)
-  const [hidden, setHidden] = useState(false)
+  // remembered across refreshes, so a reload never reveals the app while it is hidden
+  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
   const [blurred, setBlurred] = useState(false)
   const lastEsc = useRef(0)
 
+  useEffect(() => {
+    if (hidden) localStorage.setItem(HIDE_KEY, '1')
+    else localStorage.removeItem(HIDE_KEY)
+  }, [hidden])
+
   // tab title + favicon
   useEffect(() => {
-    document.title = hidden ? 'Messaging service – design notes' : workMode ? 'Notes' : 'HLD Prep Hub'
+    document.title = hidden ? DECOY_TITLE : workMode ? 'Notes' : 'HLD Prep Hub'
     let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
     if (!link) {
       link = document.createElement('link')

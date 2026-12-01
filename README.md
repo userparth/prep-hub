@@ -21,7 +21,7 @@ Turn on **Work mode** (bottom of the sidebar, or Settings → Privacy at work) a
 - Neutral grey look, tab title **"Notes"** and a generic document icon.
 - No interview or job-search wording: Mocks → *Drills*, Interview prep → *Case studies*, posts → *Write-ups*. The countdown, streak and goals are hidden.
 - Silent timer (no sound or desktop notifications).
-- **Hide instantly:** press <kbd>`</kbd> (left of 1) or tap <kbd>Esc</kbd> twice → a plain "Messaging service – design notes" doc covers the screen and the tab title changes. Same key to come back; timers and typing are kept.
+- **Hide instantly:** press <kbd>`</kbd> (left of 1) or tap <kbd>Esc</kbd> twice → a plain "Messaging service – design notes" doc covers the screen and the tab title changes. Same key to come back; timers and typing are kept. It **stays hidden after a refresh** or reopening the tab, and the page title is "Notes" from the very first moment it loads.
 - Optional **blur** when you switch to another window, or after 30 s / 1 min / 3 min idle. Click to reveal.
 
 Data lives in your browser's `localStorage`; nothing is sent anywhere. Export a backup to move between devices.
