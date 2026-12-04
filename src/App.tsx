@@ -12,9 +12,11 @@ import MocksView from './views/Mocks'
 import ProgressView from './views/Progress'
 import SettingsView from './views/Settings'
 import TopicPanel from './views/TopicPanel'
+import LearnView from './views/Learn'
 
 const VIEWS = [
   { id: 'today', label: 'Today', icon: '☀' },
+  { id: 'learn', label: 'Learn', icon: '◇' },
   { id: 'plan', label: 'Plan', icon: '▦' },
   { id: 'review', label: 'Review', icon: '⟳' },
   { id: 'drills', label: 'Mocks', icon: '⏱' },
@@ -25,7 +27,7 @@ const VIEWS = [
 type ViewId = (typeof VIEWS)[number]['id']
 
 function readHash(): ViewId {
-  const raw = location.hash.replace('#', '')
+  const raw = location.hash.replace('#', '').split('/')[0]
   if (raw === 'mocks') history.replaceState(null, '', '#drills') // old link, keep the URL neutral
   const h = (raw === 'mocks' ? 'drills' : raw) as ViewId
   return VIEWS.some((v) => v.id === h) ? h : 'today'
@@ -33,6 +35,7 @@ function readHash(): ViewId {
 
 export default function App() {
   const [view, setView] = useState<ViewId>(readHash)
+  const [param, setParam] = useState(() => location.hash.split('/')[1])
   const [openTopic, setOpenTopic] = useState<string | null>(null)
   const s = useStore((x) => x)
   const key = today(s)
@@ -42,7 +45,10 @@ export default function App() {
   const { hidden, setHidden, blurred, setBlurred } = usePrivacy()
 
   useEffect(() => {
-    const on = () => setView(readHash())
+    const on = () => {
+      setView(readHash())
+      setParam(location.hash.split('/')[1])
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -80,6 +86,7 @@ export default function App() {
       </nav>
       <main className="main">
         {view === 'today' && <TodayView onOpenTopic={setOpenTopic} />}
+        {view === 'learn' && <LearnView topicId={param} onOpenNotes={setOpenTopic} />}
         {view === 'plan' && <PlanView onOpenTopic={setOpenTopic} />}
         {view === 'review' && <ReviewView />}
         {view === 'drills' && <MocksView />}

@@ -4,6 +4,7 @@ import { useStore } from './store'
 
 const SWAPS: [RegExp, string][] = [
   [/HLD Prep Hub/g, 'Eng Notes'],
+  [/System Design Interview – /g, 'System Design – '],
   [/HLD Mastery Plan/g, 'Design notes'],
   [/Phase 1 · Learning/g, 'Part 1 · Concepts'],
   [/Phase 2 · Interview prep/g, 'Part 2 · Case studies'],

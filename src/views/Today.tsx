@@ -91,8 +91,11 @@ export default function TodayView({ onOpenTopic }: { onOpenTopic: (id: string) =
               <h2>{ctx.focus.title}</h2>
               <p className="muted small">{KIND_HELP[ctx.focus.kind]}</p>
               <div className="row">
-                <button className="btn primary" onClick={() => onOpenTopic(ctx.focus!.id)}>
-                  Open notes & project log
+                <a className="btn primary" href={`#learn/${ctx.focus.id}`}>
+                  Study the lesson
+                </a>
+                <button className="btn" onClick={() => onOpenTopic(ctx.focus!.id)}>
+                  Notes & project log
                 </button>
               </div>
               {ctx.behind.length > 0 && (

@@ -44,7 +44,6 @@ export default function TopicPanel({
   const idx = ALL_TOPICS.indexOf(topic)
   const prev = ALL_TOPICS[idx - 1]
   const next = ALL_TOPICS[idx + 1]
-  const q = encodeURIComponent(topic.title + ' system design')
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -65,11 +64,8 @@ export default function TopicPanel({
 
         <p className="muted small">{KIND_HELP[topic.kind]}</p>
         <div className="row small">
-          <a target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${q}`}>
-            Explainer videos ↗
-          </a>
-          <a target="_blank" rel="noreferrer" href={`https://www.google.com/search?q=${q}`}>
-            Search ↗
+          <a href={`#learn/${topicId}`} onClick={onClose}>
+            Open the lesson →
           </a>
         </div>
 

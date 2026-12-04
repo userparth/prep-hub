@@ -78,10 +78,13 @@ export default function PlanView({ onOpenTopic }: { onOpenTopic: (id: string) =>
                       onChange={() => updateTopic(t.id, { done: !st?.done, doneOn: !st?.done ? key : undefined })}
                     />
                     <span className={`kind kind-${t.kind}`}>{t.kind}</span>
-                    <button className="topic-title" onClick={() => onOpenTopic(t.id)}>
+                    <a className="topic-title" href={`#learn/${t.id}`}>
                       {t.title}
-                    </button>
+                    </a>
                     <span className="topic-meta">
+                      <button className="icon-btn" title="My notes" onClick={() => onOpenTopic(t.id)}>
+                        Notes
+                      </button>
                       {hasNotes(st) && <span title="Has notes">✎</span>}
                       {st?.projectLog && <span title="Built into project">⚒</span>}
                       {s.cards.some((c) => c.topicId === t.id) && <span title="Has flashcards">▤</span>}
